@@ -4,6 +4,8 @@ Android Auto hides apps you sideload. This module brings them back on rooted pho
 
 Patched Waze builds are the usual case: the app installs, opens fine on the phone, and then Android Auto never lists it, so you cannot use it on the car screen. This fixes that, permanently, including after every new patch you install.
 
+Root is required. Android 11 or newer is required.
+
 ![AA Installer app](images/app.png)
 
 ## The problem
