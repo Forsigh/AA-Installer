@@ -1,0 +1,6 @@
+id=aa-installer
+name=AA Installer (privileged)
+version=2.7
+versionCode=17
+author=Hermes
+description=Provides com.google.android.packageinstaller on ROMs that lack it, so Android Auto accepts sideloaded Car App Library apps. Installs record initiator=com.google.android.packageinstaller, installer=com.android.vending.
