@@ -1,12 +1,15 @@
 # AA Installer
 
+> [!WARNING]
+> **Root only.** AA Installer is a Magisk, KernelSU or APatch module. It does nothing on a phone without root, and there is no non-root version of it. The whole trick is mounting an app into `/system/priv-app` so it can hold the `INSTALL_PACKAGES` permission, and only root gets you there. If your phone is not rooted, stop here, this will not help you.
+
 **A stand-in for `com.google.android.packageinstaller` on ROMs that ship without it.**
 
 Android Auto hides apps you sideload. This module brings them back on rooted phones whose ROM has no Google Package Installer.
 
 Patched Waze builds are the usual case: the app installs, opens fine on the phone, and then Android Auto never lists it, so you cannot use it on the car screen. This fixes that, permanently, including after every new patch you install.
 
-Root is required. Android 11 or newer is required.
+Root is required, and there is no way around it. Android 11 or newer as well.
 
 ![AA Installer app](images/app.png)
 
@@ -53,7 +56,7 @@ Nothing inside Android Auto is modified. No hooks, no Xposed, no signature spoof
 
 ## Requirements
 
-- Root, with Magisk, KernelSU or APatch. Tested on Magisk 31.1.
+- **Root.** Magisk, KernelSU or APatch. Without root nothing mounts, the package is not there, and the app has no way to install anything. Tested on Magisk 31.1.
 - Android 11 or newer, because the install record format this relies on starts there.
 - A ROM that does not already ship `com.google.android.packageinstaller`. The installer checks this and refuses to activate on ROMs that have it, since those do not need it.
 
@@ -135,6 +138,7 @@ Other Xiaomi devices on xiaomi.eu behave the same way, since the missing package
 
 ## Limits
 
+- No root, no module. There is no unrooted build and there cannot be one, so please do not open an issue asking for one.
 - Play Store auto update will overwrite a patched app you installed. Turn auto update off for those apps.
 - This does not change your Play Integrity verdict. That is a separate problem with separate fixes.
 - On a ROM that already ships Google's Package Installer this module does nothing and disables itself.
