@@ -1,6 +1,6 @@
 id=aa-installer
-name=AA Installer (privileged)
-version=2.7
-versionCode=17
-author=Hermes
-description=Provides com.google.android.packageinstaller on ROMs that lack it, so Android Auto accepts sideloaded Car App Library apps. Installs record initiator=com.google.android.packageinstaller, installer=com.android.vending.
+name=AA Installer (Google Package Installer replacer)
+version=2.8
+versionCode=18
+author=Forsigh
+description=Stands in for com.google.android.packageinstaller on ROMs that ship without it, so Android Auto accepts sideloaded apps. Installs record initiator=com.google.android.packageinstaller, installer=com.android.vending.

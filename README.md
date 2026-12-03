@@ -1,5 +1,7 @@
 # AA Installer
 
+**A stand-in for `com.google.android.packageinstaller` on ROMs that ship without it.**
+
 Android Auto hides apps you sideload. This module brings them back on rooted phones whose ROM has no Google Package Installer.
 
 Patched Waze builds are the usual case: the app installs, opens fine on the phone, and then Android Auto never lists it, so you cannot use it on the car screen. This fixes that, permanently, including after every new patch you install.
@@ -7,6 +9,18 @@ Patched Waze builds are the usual case: the app installs, opens fine on the phon
 Root is required. Android 11 or newer is required.
 
 ![AA Installer app](images/app.png)
+
+## Which installer this replaces
+
+Three different package installers exist on Android phones. This module only ever touches the third one.
+
+| Package | Ships on | This module |
+| --- | --- | --- |
+| `com.android.packageinstaller` | AOSP, almost every ROM including HyperOS | Never touched |
+| `com.miui.packageinstaller` | Xiaomi and HyperOS | Never touched |
+| `com.google.android.packageinstaller` | Pixel, Samsung, some custom ROMs | Provided when missing, disabled when already there |
+
+Your MIUI or AOSP installer keeps working exactly as before. The phone still installs apps the normal way when you do not choose AA Installer.
 
 ## The problem
 
