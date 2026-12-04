@@ -1,42 +1,24 @@
 #!/system/bin/sh
 # Runs at Magisk-module INSTALL time (Magisk app "Install from storage").
-# Refuses to install on ROMs that already ship Google's Package Installer,
-# because the module's whole trick is occupying that package name.
+#
+# This script only reports. It never writes skip_mount: the path globs below match the AOSP
+# PackageInstaller that nearly every ROM ships (a different package name, com.android.packageinstaller),
+# and `pm` reports this package as installed whenever the module is already mounted - both of which
+# would disable the module on a perfectly good ROM. The runtime back-off lives in service.sh, which
+# checks the real package name and only then creates skip_mount.
 
-SKIP=/data/adb/modules/aa-installer/skip_mount
+ui_print "- AA Installer 2.8: privileged replacement for com.google.android.packageinstaller"
 
-ui_print "- AA Installer: checking this ROM"
-
-have_google=0
 for d in /system/priv-app /system/app /product/priv-app /product/app /system_ext/priv-app; do
   [ -d "$d" ] || continue
   for p in "$d"/PackageInstaller* "$d"/GooglePackageInstaller*; do
     [ -e "$p" ] || continue
-    have_google=1
-    ui_print "  found: $p"
+    ui_print "  note: $p exists (probably the AOSP installer, different package name)"
   done
 done
 
-if command -v pm >/dev/null 2>&1; then
-  if pm list packages 2>/dev/null | grep -q "package:com.google.android.packageinstaller"; then
-    have_google=1
-    ui_print "  pm reports com.google.android.packageinstaller already installed"
-  fi
-fi
-
-if [ "$have_google" = "1" ]; then
-  ui_print " "
-  ui_print "! This ROM already has Google's Package Installer."
-  ui_print "! Android Auto accepts sideloads here without this module."
-  ui_print "! Module left disabled (skip_mount) so it cannot shadow the real one."
-  ui_print " "
-  mkdir -p /data/adb/modules/aa-installer
-  : > "$SKIP"
-else
-  rm -f "$SKIP"
-  ui_print "  free: this ROM has no com.google.android.packageinstaller"
-  ui_print "  module will provide it (privileged, INSTALL_PACKAGES)"
-fi
+ui_print "  providing: com.google.android.packageinstaller (privileged, INSTALL_PACKAGES)"
+ui_print "  verify:  pm path com.google.android.packageinstaller"
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/system/priv-app/AAInstaller/AAInstaller.apk" 0 0 0644

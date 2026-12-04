@@ -58,7 +58,7 @@ Nothing inside Android Auto is modified. No hooks, no Xposed, no signature spoof
 
 - **Root.** Magisk, KernelSU or APatch. Without root nothing mounts, the package is not there, and the app has no way to install anything. Tested on Magisk 31.1.
 - Android 11 or newer, because the install record format this relies on starts there.
-- A ROM that does not already ship `com.google.android.packageinstaller`. The installer checks this and refuses to activate on ROMs that have it, since those do not need it.
+- A ROM that does not already ship `com.google.android.packageinstaller`. If one appears at another path, the module backs off (`skip_mount`) instead of shadowing it.
 
 ## Install
 
@@ -68,6 +68,29 @@ Nothing inside Android Auto is modified. No hooks, no Xposed, no signature spoof
 4. Open AA Installer and check the chip under the title says PRIVILEGED.
 
 If the chip says MODULE MISSING, the module did not mount. Check the log at `/data/adb/aa-installer.log`.
+
+## Staying installed
+
+AA Installer is an ordinary package to PackageManager, so a launcher long-press or Settings can remove it for the user. On a preinstalled package that does not delete the APK, it flips the install record to `installed=false`, the icon disappears, and every boot scan re-applies that state. 2.9 closes it two ways.
+
+**Device admin.** The app ships an empty `DeviceAdminReceiver` that requests no policies. While it is active the platform refuses to delete the package at all (`DELETE_FAILED_DEVICE_POLICY_MANAGER`), so the uninstall never happens instead of being repaired afterwards. Activate once after the first boot:
+
+```sh
+adb shell dpm set-active-admin com.google.android.packageinstaller/.AdminReceiver
+```
+
+or by hand in Settings ▸ Security ▸ Device admin apps ▸ AA Installer. Nothing about the device changes: no policies are requested, so it cannot lock, wipe or watch anything.
+
+**Record guard.** `service.sh` watches `/data/system/users/0/package-restrictions.xml` by mtime every two seconds and restores the record within seconds if PackageManager ever writes `installed=false` for it, then logs the caller line from the events buffer to `/data/adb/aa-installer.log`. It re-checks once a minute as a floor, and twice around boot.
+
+To remove the module later, deactivate the admin first:
+
+```sh
+adb shell dpm remove-active-admin com.google.android.packageinstaller/.AdminReceiver
+```
+
+then remove the module and reboot. The admin is registered as non-test, so that command needs root or a factory reset if root is gone.
+
 
 ## Use
 
@@ -127,6 +150,15 @@ adb shell pm install -r /data/local/tmp/AAInstaller.apk
 ```
 
 The app becomes an updated system app, keeps its permission, and the new build is live with no reboot. Copy the same APK into the module afterwards so a clean boot has the current version.
+
+**2.9 is signed with a new key.** Builds up to 2.8 used a throwaway key that no longer exists, so `pm install -r` against an older build fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE: New package has a different signature`. Remove the old package first, then let the module reinstall it from `/system`:
+
+```sh
+adb shell pm uninstall --user 0 com.google.android.packageinstaller
+adb shell cmd package uninstall-system-updates com.google.android.packageinstaller
+# reboot with the 2.9 APK in /data/adb/modules/aa-installer/system/priv-app/AAInstaller/
+```
+
 
 ## Tested on
 
