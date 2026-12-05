@@ -148,23 +148,30 @@ initiatingPackageName=com.google.android.packageinstaller
 
 Then open Android Auto on the phone, go to Customize launcher, and the app is there.
 
-## Updating the module itself
+## Updating
 
-Do not replace the APK inside the module and reboot. PackageManager caches a system app's parse per path, so it keeps reporting the old version and the app stops launching with "Activity class does not exist". Update in place instead:
+Two routes, both keep the same package record and the same privileged permission, because both sign with the same key and only ever increase `versionCode`.
 
-```sh
-adb push AAInstaller.apk /data/local/tmp/AAInstaller.apk
-adb shell pm install -r /data/local/tmp/AAInstaller.apk
-```
+**From the Magisk app.** `module.prop` carries an `updateJson` pointing at this repo, so when a release is out the module list shows an update arrow and installs the new zip in place. Nothing to download by hand.
 
-The app becomes an updated system app, keeps its permission, and the new build is live with no reboot. Copy the same APK into the module afterwards so a clean boot has the current version.
+**From the app itself.** `Check for updates` asks GitHub for the newest release, downloads `AAInstaller.apk`, compares `versionCode` and installs it over itself through the same session it uses for everything else. The update lands as an updated system app in `/data/app`; the copy inside the module stays behind until the zip is flashed, which is harmless because the newer copy wins.
 
-**2.9 is signed with a new key.** Builds up to 2.8 used a throwaway key that no longer exists, so `pm install -r` against an older build fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE: New package has a different signature`. Remove the old package first, then let the module reinstall it from `/system`:
+**Cutting a release** (for whoever does the next one):
+
+1. bump `versionCode`/`versionName` in the APK and `module.prop` together
+2. build and sign with `keys/aa-installer.jks` — never a new key
+3. publish a release containing **both** `AAInstaller.apk` (exactly that name; the in-app updater looks for it) and the module zip
+4. update `update.json` on `main` to the new tag
+
+The signing key is the one thing that cannot change. A build signed by a different key cannot update this package — PackageManager refuses with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, and the only way in is uninstall and reinstall, which loses the record Android Auto depends on. The certificate fingerprint is `4ce58d60ede41527a4f5933266edc43255bce0cd8bc1505d0334c1a6e5717d69`; if a future build shows anything else, it is not ours.
+
+**Do not** replace the APK inside the module and reboot. PackageManager caches a system app's parse per path, so it keeps reporting the old version and the app stops launching with "Activity class does not exist". Both routes above avoid that.
+
+**Coming from 2.8 or older**, the key did change once: those builds were signed with a throwaway key that no longer exists. Clear the old record first, then install:
 
 ```sh
 adb shell pm uninstall --user 0 com.google.android.packageinstaller
 adb shell cmd package uninstall-system-updates com.google.android.packageinstaller
-# reboot with the 2.9 APK in /data/adb/modules/aa-installer/system/priv-app/AAInstaller/
 ```
 
 
@@ -182,7 +189,7 @@ Other Xiaomi devices on xiaomi.eu behave the same way, since the missing package
 - Play Store auto update will overwrite a patched app you installed. Turn auto update off for those apps.
 - This does not change your Play Integrity verdict. That is a separate problem with separate fixes.
 - On a ROM that already ships Google's Package Installer this module does nothing and disables itself.
-- The app is signed with a local test key and is not on any store.
+- The app is signed with this project's own key, not with Google's, and is not on any store. That is deliberate and must stay that way: see Updating for the fingerprint that every release must carry.
 
 ## Uninstall
 
