@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.2 — 2026-12-05
+
+- Shizuku fallback: when the module is not mounted the app has no `INSTALL_PACKAGES`, so it asks
+  Shizuku for shell access, stages the APK through a user service running as uid 2000 and commits
+  it with `cmd package install`. Status screen reports `Shizuku: ready` once bound.
+- Honest limit, stated in the README: a shell-initiated install records `initiator=com.android.shell`,
+  which Android Auto does not accept. The module stays mandatory for the car.
+- Hand-written `IUserService` binder instead of AIDL (`aidl.exe` rejects import paths on this build host).
 ## 3.1 — 2026-12-05
 
 - In-app updater: `Check for updates` reads the project's latest GitHub release, downloads

@@ -75,6 +75,12 @@ Morphe, a file manager, or anything that offers a choice of installer can fire t
 
 Because the install is done here, the record ends up as `initiatingPackageName=com.google.android.packageinstaller`, which is the field Android Auto checks. Selecting this app inside Morphe is therefore the shortest path from a patched APK to an app the car accepts.
 
+## Shizuku fallback
+
+If the module is not mounted, the app has no `INSTALL_PACKAGES` and cannot install anything. With Shizuku running, it borrows the shell's instead: `Allow Shizuku access` asks for the permission, then an install is staged through a service Shizuku starts with the shell uid and committed with `cmd package install`. The status screen shows `Shizuku: ready` once that service is bound.
+
+Being straight about what this buys: a working install path on a phone without root, and nothing more. The initiator of a shell session is `com.android.shell`, so an app installed that way is **not** seen by Android Auto — that still needs the module, because only a package literally named `com.google.android.packageinstaller` can produce the record the car checks.
+
 ## Staying installed
 
 AA Installer is an ordinary package to PackageManager, so a launcher long-press or Settings can remove it for the user. On a preinstalled package that does not delete the APK, it flips the install record to `installed=false`, the icon disappears, and every boot scan re-applies that state. 3.0 closes it two ways, both automatic.

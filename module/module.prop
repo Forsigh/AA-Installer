@@ -1,7 +1,7 @@
 id=aa-installer
 name=AA Installer (privileged)
-version=3.1
-versionCode=22
+version=3.2
+versionCode=23
 author=Forsigh
-description=Stands in for com.google.android.packageinstaller on ROMs that ship without it, so Android Auto accepts sideloaded apps. Installs record initiator=com.google.android.packageinstaller, installer=com.android.vending. 3.1 adds an in-app updater (GitHub releases) and Magisk one-tap module updates; 3.0 added the self-arming device admin, silent multi-part hand-off installs and the package-record guard.
+description=Stands in for com.google.android.packageinstaller on ROMs that ship without it, so Android Auto accepts sideloaded apps. Installs record initiator=com.google.android.packageinstaller, installer=com.android.vending. 3.2 adds a Shizuku fallback so the app can still install without the module (shell uid; the AA record still needs the module); 3.1 added the in-app updater and Magisk one-tap updates; 3.0 the self-arming device admin and record guard.
 updateJson=https://raw.githubusercontent.com/Forsigh/AA-Installer/main/update.json
